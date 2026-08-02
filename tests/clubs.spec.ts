@@ -18,14 +18,15 @@ test.describe('Clubs catalog (POM)', () => {
 
   test('Has club New Cadre in Kharkiv', async ({ page }) => {
     const clubsPage = new ClubsPage(page);
-
+  
     await clubsPage.gotoClubsPage();
     await clubsPage.selectCity('Харків');
+    await expect(clubsPage.getPageTitleLocator()).toHaveText(
+      ClubsPage.clubsTitleForCity('Харків'),
+    );
+  
     await clubsPage.waitForClubsLoaded();
-
-    await expect(clubsPage.getPageTitleLocator()).toHaveText(ClubsPage.clubsTitleForCity('Харків'));
-
     const firstClub = clubsPage.getClubList().getFirstCard();
     await expect(firstClub.getNameLocator()).toHaveText('Новий Кадр');
   });
-});
+})

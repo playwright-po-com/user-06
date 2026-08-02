@@ -23,7 +23,9 @@ export class ClubCard extends BaseComponent {
   }
 
   async openDetails(): Promise<void> {
-    await this.detailsLink.click();
+    await Promise.all([
+      this.detailsLink.click(),
+    ]);
   }
 
   async getClubName(): Promise<string> {

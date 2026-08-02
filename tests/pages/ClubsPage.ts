@@ -3,6 +3,7 @@ import { ClubList } from '../components/clubs/ClubList';
 import { MapModal } from '../components/clubs/MapModal';
 import { ROUTES } from '../config/app.config';
 import { PaginatedListPage } from './base/PaginatedListPage';
+import { expect } from '@playwright/test';
 
 export class ClubsPage extends PaginatedListPage {
   public readonly SHOW_MAP_BUTTON_LABEL = 'Показати на мапі' as const;
@@ -36,6 +37,7 @@ export class ClubsPage extends PaginatedListPage {
 
   async gotoClubsPage(): Promise<void> {
     await this.open(ROUTES.clubs);
+
   }
 
   async openMap(): Promise<void> {
@@ -49,6 +51,7 @@ export class ClubsPage extends PaginatedListPage {
 
   async waitForClubsLoaded(): Promise<void> {
     await this.clubList.waitForLoaded();
+    await expect(this.pageTitle).toBeVisible();
   }
 
   async getPageTitleText(): Promise<string> {

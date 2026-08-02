@@ -41,6 +41,10 @@ export class ClubDetailPage extends SearchablePage {
     await this.open(`club/${clubId}`);
   }
 
+  async waitForLoaded(): Promise<void> {
+    await this.clubName.waitFor({ state: 'visible' });
+  }
+
   async getClubNameText(): Promise<string> {
     return (await this.clubName.innerText()).trim();
   }

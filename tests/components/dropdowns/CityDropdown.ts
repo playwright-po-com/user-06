@@ -15,7 +15,14 @@ export class CityDropdown extends BaseComponent {
 
   async selectCity(cityName: string): Promise<void> {
     await this.open();
-    await this.page.getByRole('menuitem', { name: cityName, exact: true }).click();
+
+    const option = this.page.getByRole('menuitem', {
+      name: cityName,
+      exact: true,
+    });
+
+    await option.waitFor({ state: 'visible' });
+    await option.click();
   }
 
   async getCurrentCityText(): Promise<string> {

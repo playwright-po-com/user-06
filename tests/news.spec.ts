@@ -1,44 +1,54 @@
 import { test, expect } from '@playwright/test';
+import { NewsDetailPage } from './pages/NewsDetailPage';
+import { NewsPage } from './pages/NewsPage';
 
-/**
- * Сирі тести новин (без POM).
- * TODO (студент): переписати через NewsPage / NewsList / NewsCard / NewsDetailPage
- * (композиція, як ClubsPage → ClubList → ClubCard).
- */
-test.describe('News (raw locators — rewrite to POM + CO)', () => {
+test.describe('News (POM + Component Object)', () => {
   test('News page shows title and first article', async ({ page }) => {
-    await page.goto('./news');
+    const newsPage = new NewsPage(page);
 
-    await expect(page.getByRole('heading', { name: 'Новини', exact: true })).toBeVisible();
-    await expect(page.locator('#newsContainer').first()).toBeVisible();
-    await expect(page.locator('#newsTitle').first()).toHaveText(
+    await newsPage.gotoNewsPage();
+
+    const firstNews = newsPage.getNewsList().getFirstCard();
+
+    await expect(newsPage.getPageTitleLocator()).toBeVisible();
+    await expect(firstNews.getTitleLocator()).toHaveText(
       'Зимові канікули з користю: гуртки, що працюють у грудні-січні',
     );
-    await expect(page.locator('#newsDate').first()).toHaveText('15.12.2025');
+    await expect(firstNews.getDateLocator()).toHaveText('15.12.2025');
   });
 
   test('Open news details from list card', async ({ page }) => {
-    await page.goto('./news');
+    const newsPage = new NewsPage(page);
 
-    await page.locator('#newsContainer').first().locator('#detailButton a').click();
+    await newsPage.gotoNewsPage();
+
+    const firstNews = newsPage.getNewsList().getFirstCard();
+
+    await firstNews.openDetails();
+
+    const newsDetailPage = new NewsDetailPage(page);
+    await newsDetailPage.waitForLoad();
 
     await expect(page).toHaveURL(/\/news\/8\/?$/);
-    await expect(page.locator('#major-title')).toHaveText(
+    await expect(newsDetailPage.getTitleLocator()).toHaveText(
       'Зимові канікули з користю: гуртки, що працюють у грудні-січні',
     );
-    await expect(page.locator('.news-page .content-text')).toContainText('Зимові канікули');
+    await expect(newsDetailPage.getContentLocator()).toContainText('Зимові канікули');
   });
 
   test('Pagination changes news list', async ({ page }) => {
-    await page.goto('./news');
+    const newsPage = new NewsPage(page);
 
-    await expect(page.locator('#newsTitle').first()).toHaveText(
+    await newsPage.gotoNewsPage();
+
+    await expect(newsPage.getNewsList().getFirstCard().getTitleLocator()).toHaveText(
       'Зимові канікули з користю: гуртки, що працюють у грудні-січні',
     );
 
-    await page.locator('.ant-pagination-item-2').click();
+    await newsPage.goToPage(2);
+    await newsPage.waitForNewsLoaded();
 
-    await expect(page.locator('#newsTitle').first()).toHaveText(
+    await expect(newsPage.getNewsList().getFirstCard().getTitleLocator()).toHaveText(
       'Марафон «Навчай українською»: освіта без кордонів',
     );
   });

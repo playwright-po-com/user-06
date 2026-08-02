@@ -34,6 +34,7 @@ export class Header extends BaseComponent {
 
   async openProfileMenu(): Promise<void> {
     await this.userProfileTrigger.click();
+    await this.getLoginMenuItem().waitFor({ state: 'visible' });
   }
 
   async clickLoginMenuItem(): Promise<void> {
